@@ -153,7 +153,7 @@ class RideTrackingService : Service() {
                 // Switch to route monitoring after hysteresis
                 if (onRouteConsecutiveCount >= HYSTERESIS_COUNT && !isCurrentlyOnRoute) {
                     isCurrentlyOnRoute = true
-                    // Optional: TTS "Back on route"
+                    audioManager.speakCustomMessage("Back on route")
                 }
 
                 evaluateRouteHazards(currentLatLng, speedMps, bearing)
@@ -164,7 +164,7 @@ class RideTrackingService : Service() {
                 // Switch to area monitoring after hysteresis
                 if (offRouteConsecutiveCount >= HYSTERESIS_COUNT && isCurrentlyOnRoute) {
                     isCurrentlyOnRoute = false
-                    // Optional: TTS "Leaving route, monitoring nearby hazards"
+                    audioManager.speakCustomMessage("Leaving route, monitoring nearby hazards")
                 }
 
                 evaluateAreaHazards(currentLatLng, speedMps, bearing)

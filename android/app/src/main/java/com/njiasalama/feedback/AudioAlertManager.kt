@@ -94,4 +94,13 @@ class AudioAlertManager(private val context: Context) : TextToSpeech.OnInitListe
         tts?.shutdown()
         tts = null
     }
+
+    /**
+     * Speaks a custom message (e.g., route state changes).
+     * Uses the same audio focus ducking as hazard alerts.
+     */
+    fun speakCustomMessage(text: String) {
+        if (!isTtsReady || tts == null) return
+        requestAudioFocusAndSpeak(text)
+    }
 }
