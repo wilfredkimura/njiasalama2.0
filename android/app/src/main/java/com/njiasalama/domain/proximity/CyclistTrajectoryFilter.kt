@@ -1,8 +1,9 @@
 package com.njiasalama.domain.proximity
 
+import android.os.Parcel
+import android.os.Parcelable
 import com.google.android.gms.maps.model.LatLng
 import com.njiasalama.domain.model.DangerPin
-import com.njiasalama.domain.model.HazardType
 import com.njiasalama.util.RouteGeometry
 import kotlin.math.abs
 
@@ -16,14 +17,55 @@ enum class ProximityAlertLevel {
 }
 
 /**
+ * Source of the hazard alert - whether from the planned route or general area monitoring.
+ */
+enum class HazardSource {
+    ROUTE,  // Hazard on the active planned route
+    AREA    // Hazard from general area monitoring
+}
+
+/**
+ * Monitoring mode for the ride tracking service.
+ */
+enum class MonitoringMode {
+    AREA,              // Monitor all nearby hazards in the area
+    ROUTE,             // Monitor only hazards on the planned route
+    ROUTE_WITH_FALLBACK // Monitor route hazards, fallback to area when off-route
+}
+
+/**
  * Filter result indicating if an alert should be triggered for a hazard.
  */
 data class ProximityAlert(
     val pin: DangerPin,
     val distanceMeters: Double,
     val relativeBearingDegrees: Float,
-    val level: ProximityAlertLevel
-)
+    val level: ProximityAlertLevel,
+    val source: HazardSource = HazardSource.AREA
+) : Parcelable {
+    constructor(parcel: Parcel) : this(
+        parcel.readParcelable(DangerPin::class.java.classLoader)!!,
+        parcel.readDouble(),
+        parcel.readFloat(),
+        ProximityAlertLevel.valueOf(parcel.readString()!!),
+        HazardSource.valueOf(parcel.readString()!!)
+    )
+
+    override fun writeToParcel(parcel: Parcel, flags: Int) {
+        parcel.writeParcelable(pin, flags)
+        parcel.writeDouble(distanceMeters)
+        parcel.writeFloat(relativeBearingDegrees)
+        parcel.writeString(level.name)
+        parcel.writeString(source.name)
+    }
+
+    override fun describeContents(): Int = 0
+
+    companion object CREATOR : Parcelable.Creator<ProximityAlert> {
+        override fun createFromParcel(parcel: Parcel): ProximityAlert = ProximityAlert(parcel)
+        override fun newArray(size: Int): Array<ProximityAlert?> = arrayOfNulls(size)
+    }
+}
 
 /**
  * Evaluates whether a danger pin poses an immediate collision or safety risk to a moving cyclist
@@ -95,3 +137,33 @@ object CyclistTrajectoryFilter {
     }
 }
 
+/**
+ * Configuration for a route ride session.
+ */
+data class RouteRideConfig(
+    val route: com.njiasalama.domain.model.Route,
+    val monitoringMode: MonitoringMode = MonitoringMode.ROUTE_WITH_FALLBACK,
+    val offRouteThresholdMeters: Double = 50.0,
+    val hysteresisCount: Int = 2
+) : Parcelable {
+    constructor(parcel: Parcel) : this(
+        parcel.readParcelable(com.njiasalama.domain.model.Route::class.java.classLoader)!!,
+        MonitoringMode.valueOf(parcel.readString()!!),
+        parcel.readDouble(),
+        parcel.readInt()
+    )
+
+    override fun writeToParcel(parcel: Parcel, flags: Int) {
+        parcel.writeParcelable(route, flags)
+        parcel.writeString(monitoringMode.name)
+        parcel.writeDouble(offRouteThresholdMeters)
+        parcel.writeInt(hysteresisCount)
+    }
+
+    override fun describeContents(): Int = 0
+
+    companion object CREATOR : Parcelable.Creator<RouteRideConfig> {
+        override fun createFromParcel(parcel: Parcel): RouteRideConfig = RouteRideConfig(parcel)
+        override fun newArray(size: Int): Array<RouteRideConfig?> = arrayOfNulls(size)
+    }
+}

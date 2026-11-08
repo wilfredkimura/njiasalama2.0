@@ -108,5 +108,33 @@ object RouteGeometry {
         val bearing = Math.toDegrees(atan2(y, x))
         return ((bearing + 360.0) % 360.0).toFloat()
     }
+
+    /**
+     * Calculates the minimum perpendicular distance from a point to a polyline (sequence of segments).
+     * Returns the shortest distance in meters across all segments.
+     */
+    fun distanceToPolyline(point: LatLng, polyline: List<LatLng>): Double {
+        if (polyline.isEmpty()) return Double.MAX_VALUE
+        if (polyline.size == 1) {
+            return haversineDistanceMeters(point.latitude, point.longitude, polyline[0].latitude, polyline[0].longitude)
+        }
+
+        var minDistance = Double.MAX_VALUE
+        for (i in 0 until polyline.size - 1) {
+            val segmentDist = distanceToSegment(point, polyline[i], polyline[i + 1])
+            if (segmentDist < minDistance) {
+                minDistance = segmentDist
+            }
+        }
+        return minDistance
+    }
+
+    /**
+     * Calculates the minimum distance from a point to a line segment [a] -> [b].
+     */
+    fun distanceToSegment(point: LatLng, a: LatLng, b: LatLng): Double {
+        val projected = projectPointOnSegment(point, a, b)
+        return haversineDistanceMeters(point.latitude, point.longitude, projected.latitude, projected.longitude)
+    }
 }
 
