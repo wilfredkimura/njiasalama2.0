@@ -11,6 +11,7 @@ Welcome to **NjiaSalama** ("Safe Path"), a road safety and navigation platform d
 * **Live WebSocket Broadcasts**: Instant alerts delivered to nearby active drivers.
 * **Offline-First Resilience**: Log hazards even when disconnected from cellular network; reports sync automatically when online.
 * **Modern Android Interface**: Built using Jetpack Compose, Material 3, and Kotlin Coroutines.
+* **Route Ride Audio Alerts**: Follow a planned route with hazard-specific audio alerts ("On your route, Caution: Pothole right ahead!") that prioritize hazards on your actual path, with automatic fallback to area monitoring when off-route.
 
 ---
 
