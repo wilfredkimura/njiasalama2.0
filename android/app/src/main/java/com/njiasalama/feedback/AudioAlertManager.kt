@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.speech.tts.TextToSpeech
 import com.njiasalama.domain.model.HazardType
+import com.njiasalama.domain.proximity.HazardSource
 import com.njiasalama.domain.proximity.ProximityAlert
 import com.njiasalama.domain.proximity.ProximityAlertLevel
 import java.util.Locale
@@ -43,6 +44,7 @@ class AudioAlertManager(private val context: Context) : TextToSpeech.OnInitListe
 
     /**
      * Speaks an audio warning into the cyclist's earbud or speaker, ducking media if playing.
+     * For route hazards, prefixes with "On your route" to differentiate from area hazards.
      */
     fun speakHazardAlert(alert: ProximityAlert) {
         if (!isTtsReady || tts == null) return
@@ -55,9 +57,11 @@ class AudioAlertManager(private val context: Context) : TextToSpeech.OnInitListe
         }
 
         val distanceRounded = (alert.distanceMeters / 10).toInt() * 10
+        val prefix = if (alert.source == HazardSource.ROUTE) "On your route, " else ""
+
         val speechText = when (alert.level) {
-            ProximityAlertLevel.URGENT -> "Caution: $hazardName right ahead!"
-            ProximityAlertLevel.NOTICE -> "Caution: $hazardName in $distanceRounded meters."
+            ProximityAlertLevel.URGENT -> "${prefix}Caution: $hazardName right ahead!"
+            ProximityAlertLevel.NOTICE -> "${prefix}Caution: $hazardName in $distanceRounded meters."
             else -> return
         }
 
