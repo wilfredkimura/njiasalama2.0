@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
 import kotlinx.coroutines.launch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -749,6 +751,9 @@ fun MapScreen(
                 onWaypointRemoved = { viewModel.removeWaypoint(it) },
                 onWaypointReordered = { from, to -> viewModel.reorderWaypoints(from, to) },
                 onSaveRouteClick = { viewModel.saveActiveRoute(it) },
+                onStartRouteRideClick = { context, route ->
+                    com.njiasalama.service.RideTrackingService.startRouteRide(context, route)
+                },
                 onSearchQueryChanged = { viewModel.searchLocations(it) },
                 onClearSuggestions = { viewModel.clearSuggestions() },
                 onRouteSelected = { viewModel.selectRoute(it) },
@@ -876,6 +881,7 @@ fun RoutePlannerPanel(
     onWaypointRemoved: (Int) -> Unit,
     onWaypointReordered: (Int, Int) -> Unit,
     onSaveRouteClick: (String) -> Unit,
+    onStartRouteRideClick: (android.content.Context, Route) -> Unit,
     onSearchQueryChanged: (String) -> Unit,
     onClearSuggestions: () -> Unit,
     onRouteSelected: (Route) -> Unit,
@@ -1519,6 +1525,29 @@ fun RoutePlannerPanel(
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                         ) {
                             Text("Save Route to Account")
+                        }
+                    }
+                    // START ROUTE RIDE BUTTON
+                    item {
+                        val context = LocalContext.current
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { onStartRouteRideClick(context, selectedRoute!!) },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.PlayArrow,
+                                    contentDescription = "Start Route Ride",
+                                    modifier = Modifier.size(20.dp).padding(end = 8.dp)
+                                )
+                                Text("Start Route Ride")
+                            }
                         }
                     }
                 }
